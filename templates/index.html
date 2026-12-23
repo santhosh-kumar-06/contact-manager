@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Contacts | Contact Manager{% endblock %}
+{% block content %}
+<section class="heading">
+  <div>
+    <p class="eyebrow">YOUR ADDRESS BOOK</p>
+    <h1>Contacts</h1>
+    <p class="muted">Welcome! Keep your important people in one place.</p>
+  </div>
+  <div class="count"><strong>{{ total }}</strong><span>Total contacts</span></div>
+</section>
+
+<form class="search" method="get" action="{{ url_for('index') }}">
+  <input type="search" name="q" value="{{ search }}" placeholder="Search by name or phone...">
+  <button type="submit">Search</button>
+  {% if search %}<a class="clear" href="{{ url_for('index') }}">Clear</a>{% endif %}
+</form>
+
+<section class="panel">
+  {% if contacts %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for contact in contacts %}
+          <tr>
+            <td class="person">{{ contact.name }}</td>
+            <td>{{ contact.phone }}</td>
+            <td>{{ contact.email or "—" }}</td>
+            <td class="actions">
+              <a class="edit" href="{{ url_for('edit_contact', contact_id=contact.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('delete_contact', contact_id=contact.id) }}" onsubmit="return confirm('Delete this contact?');">
+                <button class="delete" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty">
+      <h2>{% if search %}No matching contacts{% else %}No contacts yet{% endif %}</h2>
+      <p class="muted">{% if search %}Try another name or phone number.{% else %}Add your first contact to get started.{% endif %}</p>
+      {% if not search %}<a class="button" href="{{ url_for('add_contact') }}">Add your first contact</a>{% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
